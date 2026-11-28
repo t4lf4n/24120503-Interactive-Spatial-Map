@@ -1,0 +1,113 @@
+1
+00:00:00,000 --> 00:00:03,480
+Sơ đồ dọc có 180 gian hàng, chia thành bốn khu.
+
+2
+00:00:03,480 --> 00:00:06,570
+Chú thích giải thích màu trạng thái, viền chọn
+và dấu điểm ghé.
+
+3
+00:00:06,570 --> 00:00:09,700
+Ở khu Thời trang, chọn gian A03.
+
+4
+00:00:09,700 --> 00:00:12,670
+A03 có viền xanh. Tên và trạng thái hiện ở thanh dưới.
+
+5
+00:00:12,670 --> 00:00:15,920
+Bấm «Thêm điểm». A03 là điểm ghé đầu tiên.
+
+6
+00:00:15,920 --> 00:00:19,350
+Kéo một ngón để di chuyển sơ đồ.
+
+7
+00:00:19,350 --> 00:00:23,520
+Tách hai ngón quanh C07 để phóng to khu Công nghệ.
+
+8
+00:00:23,520 --> 00:00:26,550
+Chạm sát mép trong C07. Thanh dưới hiện đúng mã gian.
+
+9
+00:00:26,550 --> 00:00:29,600
+Chạm ngay ngoài mép. Viền chọn biến mất.
+
+10
+00:00:29,600 --> 00:00:35,700
+Chạm C07 để chọn, rồi chạm lại để bỏ chọn.
+
+11
+00:00:35,700 --> 00:00:41,750
+Chọn lại C07 và thêm vào lộ trình.
+Giờ có hai điểm ghé.
+
+12
+00:00:41,750 --> 00:00:44,800
+Mở bảng lộ trình để xem hai điểm theo thứ tự đã thêm.
+
+13
+00:00:44,800 --> 00:00:47,860
+Chạm dòng A03 để đưa gian này vào giữa màn hình.
+
+14
+00:00:47,860 --> 00:00:50,850
+Tìm «A0». Có 9 gian khớp và 1 trong 2 điểm ghé hiện ra.
+
+15
+00:00:50,850 --> 00:00:54,230
+Bấm «Toàn tầng». Góc nhìn thu về, bộ lọc và A03 vẫn còn.
+
+16
+00:00:54,230 --> 00:00:57,250
+Tìm «ZZZ». Ứng dụng báo không tìm thấy gian phù hợp.
+
+17
+00:00:57,250 --> 00:01:00,280
+Xóa từ khóa để thấy lại cả hai điểm ghé.
+
+18
+00:01:00,280 --> 00:01:03,300
+Định vị C07, giữ bảng lộ trình mở rồi xoay ngang.
+
+19
+00:01:03,300 --> 00:01:06,550
+Khi xoay ngang, bốn khu xếp thành một hàng.
+C07 vẫn được chọn, lộ trình vẫn có hai điểm.
+
+20
+00:01:06,550 --> 00:01:09,650
+Chạm C08 ngay bên cạnh C07 khi bảng lộ trình đang mở.
+
+21
+00:01:09,650 --> 00:01:13,110
+Cuộn danh sách ở góc dưới bên phải để thấy dòng C07.
+
+22
+00:01:13,110 --> 00:01:16,150
+Chạm dòng C07. Sơ đồ phóng tới đúng gian ở khu C.
+
+23
+00:01:16,150 --> 00:01:22,240
+Chạm C07 hai lần để bỏ chọn rồi chọn lại.
+Dấu điểm ghé vẫn còn trên gian.
+
+24
+00:01:22,240 --> 00:01:25,630
+Xoay về dọc. Bốn khu trở lại lưới 2 × 2,
+C07 và hai điểm ghé vẫn còn.
+
+25
+00:01:25,630 --> 00:01:28,660
+Gỡ C07 trong danh sách. Lộ trình còn A03.
+
+26
+00:01:28,660 --> 00:01:31,710
+Chạm dòng A03 để quay lại điểm ghé còn lại.
+
+27
+00:01:31,710 --> 00:01:37,300
+Chọn hoặc bỏ chọn A03 trên sơ đồ.
+Thanh thông tin cập nhật sau mỗi lần chạm.

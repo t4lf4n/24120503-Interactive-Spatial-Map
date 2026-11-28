@@ -12,7 +12,7 @@ final class MallMapView extends View {
     private final VisitModel model;
     private final Runnable changed;
     private float tapX, tapY;
-    final Viewport camera = new Viewport();
+    final Viewport camera;
     private float lastX, lastY, downX, downY, lastSpan;
     private boolean moved;
     private final int slop;
@@ -20,9 +20,10 @@ final class MallMapView extends View {
     private final Typeface bold = Typeface.create("sans-serif-medium", Typeface.NORMAL);
     private static final int[] FILLS = {0xffb3d9c6, 0xfff2d294, 0xffd2d4d2};
     private static final int INK = 0xff153d34;
-    MallMapView(Context context, VisitModel model, Runnable changed) {
+    MallMapView(Context context, VisitModel model, Mall.Layout layout, Runnable changed) {
         super(context);
         this.model = model;
+        camera = new Viewport(layout);
         this.changed = changed;
         slop = ViewConfiguration.get(context).getScaledTouchSlop();
         setContentDescription("Sơ đồ tương tác, bốn khu gian hàng");
@@ -44,7 +45,7 @@ final class MallMapView extends View {
         c.translate(camera.tx, camera.ty);
         c.scale(camera.scale, camera.scale);
         for (int z = 0; z < 4; z++) {
-            int x = Mall.zx(z), y = Mall.zy(z);
+            int x = camera.layout.zoneX(z), y = camera.layout.zoneY(z);
             fill(0xfffdfcf6);
             c.drawRoundRect(x, y, x + 302, y + 397, 9, 9, brush);
             fill(INK);
@@ -114,7 +115,7 @@ final class MallMapView extends View {
     }
     @Override public boolean performClick() {
         super.performClick();
-        model.tap(model.at(camera.worldX(tapX), camera.worldY(tapY)));
+        model.tap(model.at(camera.layout, camera.worldX(tapX), camera.worldY(tapY)));
         changed.run();
         return true;
     }
@@ -136,19 +137,19 @@ final class MallMapView extends View {
         animation.setDuration(320);
         animation.addUpdateListener(a -> {
             float t = (float) a.getAnimatedValue();
-            camera.center(cx + (Mall.WIDTH / 2f - cx) * t,
-                    cy + (Mall.HEIGHT / 2f - cy) * t, zoom + (1 - zoom) * t);
+            camera.center(cx + (camera.layout.width / 2f - cx) * t,
+                    cy + (camera.layout.height / 2f - cy) * t, zoom + (1 - zoom) * t);
             invalidate();
         });
         animation.start();
     }
     void locate(Mall.Shop shop) {
         stopAnimation();
-        camera.center(shop.x + Mall.Shop.W / 2f, shop.y + Mall.Shop.H / 2f, 3);
+        camera.center(camera.layout.x(shop) + Mall.Shop.W / 2f, camera.layout.y(shop) + Mall.Shop.H / 2f, 3);
         invalidate();
     }
     private void drawShop(Canvas c, Mall.Shop shop) {
-        int x = shop.x, y = shop.y;
+        int x = camera.layout.x(shop), y = camera.layout.y(shop);
         fill(FILLS[shop.status]);
         c.drawRoundRect(x, y, x + Mall.Shop.W, y + Mall.Shop.H, 4, 4, brush);
         if (shop == model.selected) {
@@ -161,7 +162,7 @@ final class MallMapView extends View {
             fill(0xff174a91);
             c.drawCircle(x + 43, y + 23, 4, brush);
         }
-        label(c, shop.id, x + 5, y + 20, 13, INK);
+        label(c, shop.id, x + 3, y + 21, 16, INK);
         fill(INK);
         if (shop.status == 1) c.drawCircle(x + 44, y + 6, 2.4f, brush);
         if (shop.status == 2) {

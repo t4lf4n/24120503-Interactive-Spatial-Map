@@ -7,7 +7,8 @@ import static org.junit.Assert.*;
 
 public class FloorTest {
     final VisitModel model = new VisitModel();
-    final Viewport view = new Viewport();
+    final Mall.Layout layout = Mall.Layout.PORTRAIT;
+    final Viewport view = new Viewport(layout);
 
     @Test public void floorHasFourZonesOf45UniqueShops() {
         HashSet<String> ids = new HashSet<>();
@@ -16,24 +17,40 @@ public class FloorTest {
             assertTrue(ids.add(shop.id));
             counts[shop.zone]++;
             statuses[shop.status]++;
-            assertSame(shop, model.at(shop.x + 1, shop.y + 1));
+            assertSame(shop, model.at(layout, layout.x(shop) + 1, layout.y(shop) + 1));
         }
         assertArrayEquals(new int[]{45,45,45,45}, counts);
         for (int count : statuses) assertTrue(count > 0);
     }
+    @Test public void landscapeUsesOneRowWithTheSameLocalShopPositions() {
+        Mall.Layout wide = Mall.Layout.LANDSCAPE;
+        assertEquals(4, wide.columns);
+        for (int zone = 1; zone < 4; zone++) {
+            assertEquals(wide.zoneY(0), wide.zoneY(zone));
+            assertTrue(wide.zoneX(zone) > wide.zoneX(zone - 1));
+        }
+        for (Mall.Shop shop : model.mall.shops) {
+            assertEquals(layout.x(shop) - layout.zoneX(shop.zone), wide.x(shop) - wide.zoneX(shop.zone));
+            assertEquals(layout.y(shop) - layout.zoneY(shop.zone), wide.y(shop) - wide.zoneY(shop.zone));
+            int x = wide.x(shop), y = wide.y(shop);
+            assertTrue(x + Mall.Shop.W < wide.width && y + Mall.Shop.H < wide.height);
+            assertSame(shop, model.at(wide, x + Mall.Shop.W - 0.1f, y + 1));
+            assertNull(model.at(wide, x + Mall.Shop.W + 0.1f, y + 1));
+        }
+    }
     private void checkEdge() {
         Mall.Shop shop = model.byId("A03");
-        float edge = (shop.x + Mall.Shop.W) * view.scale + view.tx;
-        float y = (shop.y + Mall.Shop.H / 2f) * view.scale + view.ty;
-        assertSame(shop, model.at(view.worldX(edge - 0.1f), view.worldY(y)));
-        assertNull(model.at(view.worldX(edge + 0.1f), view.worldY(y)));
+        float edge = (layout.x(shop) + Mall.Shop.W) * view.scale + view.tx;
+        float y = (layout.y(shop) + Mall.Shop.H / 2f) * view.scale + view.ty;
+        assertSame(shop, model.at(layout, view.worldX(edge - 0.1f), view.worldY(y)));
+        assertNull(model.at(layout, view.worldX(edge + 0.1f), view.worldY(y)));
     }
     @Test public void edgesInDefaultPannedZoomedAndCombinedViews() {
         view.resize(1080, 1300);
         checkEdge();
         view.pan(50, 75);
         checkEdge();
-        view.center(Mall.WIDTH / 2f, Mall.HEIGHT / 2f, 1);
+        view.center(layout.width / 2f, layout.height / 2f, 1);
         float x = view.worldX(300), y = view.worldY(400);
         view.pinch(300, 400, 320, 410, 2.5f);
         assertEquals(x, view.worldX(320), 0.001);
@@ -49,8 +66,8 @@ public class FloorTest {
             assertEquals(factor > 1 ? 6 : 1, view.scale / view.fit(), 0.001);
             for (int x : new int[]{-100000, 100000}) for (int y : new int[]{-100000, 100000}) {
                 view.pan(x, y);
-                assertTrue(view.tx < view.width && view.tx + Mall.WIDTH * view.scale > 0);
-                assertTrue(view.ty < view.height && view.ty + Mall.HEIGHT * view.scale > 0);
+                assertTrue(view.tx < view.width && view.tx + layout.width * view.scale > 0);
+                assertTrue(view.ty < view.height && view.ty + layout.height * view.scale > 0);
             }
         }
     }
@@ -65,12 +82,12 @@ public class FloorTest {
         model.addSelected();
         model.search(" a0 ");
         assertNull(model.selected);
-        assertNull(model.at(c.x+1, c.y+1));
+        assertNull(model.at(layout, layout.x(c)+1, layout.y(c)+1));
         assertEquals(Arrays.asList("A03","C07"), new java.util.ArrayList<>(model.route));
         model.search("ZZZ");
-        assertNull(model.at(a.x+1, a.y+1));
+        assertNull(model.at(layout, layout.x(a)+1, layout.y(a)+1));
         model.search("");
-        assertSame(c, model.at(c.x+1, c.y+1));
+        assertSame(c, model.at(layout, layout.x(c)+1, layout.y(c)+1));
         model.route.remove(c.id);
         model.route.remove(a.id);
         assertTrue(model.route.isEmpty());

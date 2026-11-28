@@ -25,8 +25,8 @@ public final class VisitModel extends ViewModel {
         for (Mall.Shop shop : mall.shops) if (shop.id.equals(id)) return shop;
         return null;
     }
-    Mall.Shop at(float x, float y) {
-        for (Mall.Shop shop : mall.shops) if (matches(shop.id) && shop.contains(x, y)) return shop;
+    Mall.Shop at(Mall.Layout layout, float x, float y) {
+        for (Mall.Shop shop : mall.shops) if (matches(shop.id) && layout.contains(shop, x, y)) return shop;
         return null;
     }
 }

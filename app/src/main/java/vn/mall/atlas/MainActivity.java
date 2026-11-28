@@ -30,7 +30,8 @@ public class MainActivity extends ComponentActivity {
     Button add, clear;
     EditText search;
     TextView result;
-    LinearLayout summaryRow;
+    boolean landscape;
+    LinearLayout sheet, summaryRow;
     LinearLayout root;
     MallMapView map;
 
@@ -90,19 +91,23 @@ public class MainActivity extends ComponentActivity {
         setContentView(root);
         LinearLayout head = row();
         head.setPadding(dp(16), 0, dp(12), 0);
-        grow(head, text("Atlas  /  Tầng 01", 24, INK, true));
-        head.addView(action("Chú thích", this::legend), -2, dp(40));
-        root.addView(head, -1, dp(56));
-        model = new ViewModelProvider(this).get(VisitModel.class);
-        boolean landscape = getResources().getConfiguration().orientation
+        landscape = getResources().getConfiguration().orientation
                 == android.content.res.Configuration.ORIENTATION_LANDSCAPE;
-        buildSearch(landscape ? head : null);
-        map = new MallMapView(this, model, this::refresh);
+        LinearLayout heading = new LinearLayout(this);
+        heading.setOrientation(LinearLayout.VERTICAL);
+        heading.addView(text("Atlas  /  Tầng 01", landscape ? 19 : 24, INK, true));
+        grow(head, heading);
+        head.addView(action("Chú thích", this::legend), -2, dp(40));
+        root.addView(head, -1, dp(landscape ? 50 : 56));
+        model = new ViewModelProvider(this).get(VisitModel.class);
+        buildSearch(landscape ? head : null, heading);
+        Mall.Layout layout = landscape ? Mall.Layout.LANDSCAPE : Mall.Layout.PORTRAIT;
+        map = new MallMapView(this, model, layout, this::refresh);
         root.addView(map, new LinearLayout.LayoutParams(-1, 0, 1));
         buildSheet();
         refresh();
     }
-    private void buildSearch(LinearLayout header) {
+    private void buildSearch(LinearLayout header, LinearLayout heading) {
         LinearLayout tools = row();
         tools.setPadding(dp(12), 0, dp(12), 0);
         search = new EditText(this);
@@ -134,9 +139,10 @@ public class MainActivity extends ComponentActivity {
         if (header == null) root.addView(tools, -1, dp(46));
         else header.addView(tools, new LinearLayout.LayoutParams(0, dp(46), 2));
         result = text("", 13, INK, false);
-        result.setPadding(dp(16), 0, dp(12), 0);
+        result.setPadding(landscape ? 0 : dp(16), 0, dp(8), 0);
         result.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
-        root.addView(result, -1, dp(28));
+        if (landscape) heading.addView(result);
+        else root.addView(result, -1, dp(28));
         search.addTextChangedListener(new TextWatcher() {
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
             public void onTextChanged(CharSequence s, int start, int before, int count) {
@@ -156,6 +162,7 @@ public class MainActivity extends ComponentActivity {
         summaryRow.setPadding(dp(14), 0, dp(12), 0);
         summary = text("", 15, INK, true);
         summary.setMaxLines(2);
+        summary.setEllipsize(android.text.TextUtils.TruncateAt.END);
         grow(summaryRow, summary);
         summary.setOnClickListener(v -> toggleSheet());
         summary.setOnTouchListener(new View.OnTouchListener() {
@@ -176,14 +183,22 @@ public class MainActivity extends ComponentActivity {
         });
         add = action("Thêm điểm", () -> { model.addSelected(); refresh(); });
         summaryRow.addView(add, -2, dp(42));
-        root.addView(summaryRow, -1, dp(62));
+
         scroll = new ScrollView(this);
         scroll.setFillViewport(false);
         details = new LinearLayout(this);
         details.setOrientation(LinearLayout.VERTICAL);
         details.setPadding(dp(14), 0, dp(12), dp(8));
         scroll.addView(details);
-        root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 0.55f));
+        if (landscape) {
+            sheet = row();
+            root.addView(sheet, -1, dp(48));
+            sheet.addView(summaryRow, new LinearLayout.LayoutParams(0, -1, 1));
+            sheet.addView(scroll, new LinearLayout.LayoutParams(0, -1, 1));
+        } else {
+            root.addView(summaryRow, -1, dp(62));
+            root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 0.55f));
+        }
     }
     private void toggleSheet() {
         model.expanded = !model.expanded;
@@ -201,13 +216,21 @@ public class MainActivity extends ComponentActivity {
         String count = (model.filtering() ? stops + "/" : "") + model.route.size() + " điểm ghé";
         String handle = model.expanded ? "▾  " : "▴  ";
         String info = shop == null ? "Lộ trình tham quan" : shop.id + " · " + shop.name;
-        summary.setText(handle + info + "\n" + (shop == null ? "" : Mall.STATUS[shop.status] + "  ·  ") + count);
+        String separator = landscape && !model.expanded ? "  ·  " : "\n";
+        summary.setText(handle + info + separator + (shop == null ? "" : Mall.STATUS[shop.status] + "  ·  ") + count);
         summary.setContentDescription((model.expanded ? "Thu gọn" : "Mở rộng") + " lộ trình. " + summary.getText());
         add.setVisibility(shop == null ? View.GONE : View.VISIBLE);
         boolean visited = shop != null && model.route.contains(shop.id);
         add.setText(visited ? "Đã thêm ✓" : "Thêm điểm");
         add.setEnabled(!visited);
         scroll.setVisibility(model.expanded ? View.VISIBLE : View.GONE);
+        if (landscape) {
+            int height = dp(model.expanded ? 92 : 48);
+            if (sheet.getLayoutParams().height != height) {
+                sheet.getLayoutParams().height = height;
+                sheet.requestLayout();
+            }
+        }
         details.removeAllViews();
         if (!model.expanded) return;
         if (shop != null) details.addView(text("Khu " + Mall.ZONES[shop.zone] + "  ·  Tầng 01", 14, INK, false));

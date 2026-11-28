@@ -58,8 +58,8 @@ public class VisitFlowTest {
             Viewport camera = a.map.camera;
             int[] origin = new int[2];
             a.map.getLocationOnScreen(origin);
-            p[0] = origin[0] + camera.tx + (shop.x + xOffset) * camera.scale;
-            p[1] = origin[1] + camera.ty + (shop.y + 15) * camera.scale;
+            p[0] = origin[0] + camera.tx + (camera.layout.x(shop) + xOffset) * camera.scale;
+            p[1] = origin[1] + camera.ty + (camera.layout.y(shop) + 15) * camera.scale;
         });
         return p;
     }
@@ -134,6 +134,25 @@ public class VisitFlowTest {
         });
         pause();
     }
+    private void scrollRoute() {
+        float[] swipe = new float[3];
+        scenario.onActivity(a -> {
+            int[] origin = new int[2];
+            a.scroll.getLocationOnScreen(origin);
+            swipe[0] = origin[0] + a.scroll.getWidth() / 2f;
+            swipe[1] = origin[1] + a.scroll.getHeight() * 0.8f;
+            swipe[2] = origin[1] + a.scroll.getHeight() * 0.2f;
+        });
+        long down = SystemClock.uptimeMillis();
+        touch(down, MotionEvent.ACTION_DOWN, swipe[0], swipe[1]);
+        for (int i = 1; i <= 12; i++) {
+            touch(down, MotionEvent.ACTION_MOVE, swipe[0], swipe[1] + (swipe[2]-swipe[1])*i/12);
+            SystemClock.sleep(16);
+        }
+        touch(down, MotionEvent.ACTION_UP, swipe[0], swipe[2]);
+        pause();
+        scenario.onActivity(a -> assertTrue(a.scroll.getScrollY() > 0));
+    }
     private void search(String query) {
         scenario.onActivity(a -> a.search.setText(query));
         pause();
@@ -180,6 +199,21 @@ public class VisitFlowTest {
             click("Xóa");
             click("Định vị C07");
             rotate(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE, Configuration.ORIENTATION_LANDSCAPE);
+            scenario.onActivity(a -> {
+                assertSame(Mall.Layout.LANDSCAPE, a.map.camera.layout);
+                assertTrue(a.map.getHeight() >= a.root.getHeight() / 2);
+                assertTrue(a.scroll.canScrollVertically(1));
+            });
+            tapShop("C08", 49);
+            scenario.onActivity(a -> {
+                assertEquals("C08", a.model.selected.id);
+                assertEquals(2, a.model.route.size());
+            });
+            scrollRoute();
+            click("Định vị C07");
+            tapShop("C07", 25);
+            scenario.onActivity(a -> assertNull(a.model.selected));
+            tapShop("C07", 25);
             rotate(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT, Configuration.ORIENTATION_PORTRAIT);
             click("Gỡ C07");
             scenario.onActivity(a -> {

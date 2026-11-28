@@ -2,14 +2,17 @@ package vn.mall.atlas;
 
 /** Coordinates are pixels on the View and logical units on the floor plan. */
 final class Viewport {
+    final Mall.Layout layout;
+    Viewport(Mall.Layout layout) { this.layout = layout; }
+
     float width, height, scale = 1, tx, ty;
-    float fit() { return Math.min(width / Mall.WIDTH, height / Mall.HEIGHT); }
+    float fit() { return Math.min(width / layout.width, height / layout.height); }
     void resize(int w, int h) {
         if (w <= 0 || h <= 0) return;
         float oldFit = fit();
         float zoom = oldFit > 0 ? scale / oldFit : 1;
-        float cx = oldFit > 0 ? worldX(width / 2) : Mall.WIDTH / 2f;
-        float cy = oldFit > 0 ? worldY(height / 2) : Mall.HEIGHT / 2f;
+        float cx = oldFit > 0 ? worldX(width / 2) : layout.width / 2f;
+        float cy = oldFit > 0 ? worldY(height / 2) : layout.height / 2f;
         width = w;
         height = h;
         center(cx, cy, zoom);
@@ -35,8 +38,8 @@ final class Viewport {
         constrain();
     }
     private void constrain() {
-        tx = boundAxis(tx, width, Mall.WIDTH * scale);
-        ty = boundAxis(ty, height, Mall.HEIGHT * scale);
+        tx = boundAxis(tx, width, layout.width * scale);
+        ty = boundAxis(ty, height, layout.height * scale);
     }
     private static float boundAxis(float offset, float view, float span) {
         float gap = view - span;
