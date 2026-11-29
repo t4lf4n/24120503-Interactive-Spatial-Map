@@ -6,6 +6,8 @@ import java.util.LinkedHashSet;
 public final class VisitModel extends ViewModel {
     final Mall mall = new Mall();
     final LinkedHashSet<String> route = new LinkedHashSet<>();
+    final java.util.Set<String> favorites = new java.util.HashSet<>();
+    boolean favoritesOnly;
     Mall.Shop selected;
     boolean expanded;
     String query = "";
@@ -14,10 +16,23 @@ public final class VisitModel extends ViewModel {
     void search(String input) {
         query = input;
         prefix = input.trim().toUpperCase(java.util.Locale.ROOT);
+        clearHiddenSelection();
+    }
+    void filterFavorites(boolean enabled) {
+        favoritesOnly = enabled;
+        clearHiddenSelection();
+    }
+    void toggleFavorite() {
+        if (selected == null) return;
+        String id = selected.id;
+        if (!favorites.remove(id)) favorites.add(id);
+        clearHiddenSelection();
+    }
+    private void clearHiddenSelection() {
         if (selected != null && !matches(selected.id)) selected = null;
     }
-    boolean filtering() { return !prefix.isEmpty(); }
-    boolean matches(String id) { return id.startsWith(prefix); }
+    boolean filtering() { return !prefix.isEmpty() || favoritesOnly; }
+    boolean matches(String id) { return id.startsWith(prefix) && (!favoritesOnly || favorites.contains(id)); }
 
     void tap(Mall.Shop shop) { selected = selected == shop ? null : shop; }
     void addSelected() { if (selected != null) route.add(selected.id); }

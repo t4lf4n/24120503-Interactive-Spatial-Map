@@ -163,10 +163,16 @@ public class VisitFlowTest {
             pause();
             if (demo) {
                 click("Chú thích");
-                device.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK);
-                pause();
+                click("Chú thích");
             }
             tapShop("A03", 25);
+            boolean[] addedStar = {false};
+            if (demo) {
+                scenario.onActivity(a -> addedStar[0] = !a.model.favorites.contains("A03"));
+                if (addedStar[0]) click("Yêu thích A03");
+                click("Chỉ hiện gian yêu thích");
+                click("Xóa");
+            }
             click("Thêm điểm");
             panAndPinchAroundC07();
             tapShop("C07", 49);
@@ -225,6 +231,46 @@ public class VisitFlowTest {
             tapShop("A03", 25);
             tapShop("A03", 25);
             scenario.onActivity(a -> assertEquals("A03", a.model.selected.id));
+            if (addedStar[0]) click("Bỏ yêu thích A03");
+        }
+    }
+
+    @Test public void favoriteSurvivesRelaunchAndRemovalKeepsRoute() {
+        boolean[] alreadyMarked = {false};
+        try (ActivityScenario<MainActivity> first = ActivityScenario.launch(MainActivity.class)) {
+            scenario = first;
+            pause();
+            tapShop("C07", 25);
+            scenario.onActivity(a -> alreadyMarked[0] = a.model.favorites.contains("C07"));
+            if (!alreadyMarked[0]) click("Yêu thích C07");
+            scenario.onActivity(a -> assertTrue(a.model.route.isEmpty()));
+        }
+        try (ActivityScenario<MainActivity> next = ActivityScenario.launch(MainActivity.class)) {
+            scenario = next;
+            pause();
+            tapShop("C07", 25);
+            click("Thêm điểm");
+            click("Chỉ hiện gian yêu thích");
+            search("c07");
+            click("Toàn tầng");
+            next.recreate();
+            scenario.onActivity(a -> {
+                assertTrue(a.favoritesOnly.isChecked());
+                assertEquals("C07", a.model.selected.id);
+                assertEquals("c07", a.model.query);
+                assertEquals("1 gian phù hợp", a.result.getText().toString());
+                assertEquals("★", a.favorite.getText().toString());
+            });
+            click("Bỏ yêu thích C07");
+            scenario.onActivity(a -> {
+                assertNull(a.model.selected);
+                assertTrue(a.model.route.contains("C07"));
+                assertEquals("Không tìm thấy gian phù hợp", a.result.getText().toString());
+            });
+            click("Xóa");
+            tapShop("C07", 25);
+            scenario.onActivity(a -> assertEquals("☆", a.favorite.getText().toString()));
+            if (alreadyMarked[0]) click("Yêu thích C07");
         }
     }
 }

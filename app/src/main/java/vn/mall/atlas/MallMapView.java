@@ -158,6 +158,7 @@ final class MallMapView extends View {
             brush.setColor(0xff174a91);
             c.drawRoundRect(x, y, x + Mall.Shop.W, y + Mall.Shop.H, 4, 4, brush);
         }
+        if (model.favorites.contains(shop.id)) label(c, "★", x + 35, y + 19, 13, 0xff833457);
         if (model.route.contains(shop.id)) {
             fill(0xff174a91);
             c.drawCircle(x + 43, y + 23, 4, brush);

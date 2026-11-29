@@ -1,6 +1,9 @@
 package vn.mall.atlas;
 
-import android.app.AlertDialog;
+import android.content.SharedPreferences;
+import android.widget.CheckBox;
+import java.util.Collections;
+import java.util.HashSet;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -27,7 +30,10 @@ public class MainActivity extends ComponentActivity {
     LinearLayout details;
     ScrollView scroll;
     TextView summary;
-    Button add, clear;
+    Button add, clear, favorite;
+    CheckBox favoritesOnly;
+    TextView legend;
+    SharedPreferences savedVisits;
     EditText search;
     TextView result;
     boolean landscape;
@@ -97,10 +103,30 @@ public class MainActivity extends ComponentActivity {
         heading.setOrientation(LinearLayout.VERTICAL);
         heading.addView(text("Atlas  /  Tầng 01", landscape ? 19 : 24, INK, true));
         grow(head, heading);
-        head.addView(action("Chú thích", this::legend), -2, dp(40));
-        root.addView(head, -1, dp(landscape ? 50 : 56));
         model = new ViewModelProvider(this).get(VisitModel.class);
+        savedVisits = getSharedPreferences("visits", MODE_PRIVATE);
+        model.favorites.addAll(savedVisits.getStringSet("favorites", Collections.emptySet()));
+        favoritesOnly = new CheckBox(this);
+        favoritesOnly.setText("Chỉ hiện ★");
+        favoritesOnly.setContentDescription("Chỉ hiện gian yêu thích");
+        favoritesOnly.setChecked(model.favoritesOnly);
+        favoritesOnly.setOnCheckedChangeListener((button, checked) -> {
+            model.filterFavorites(checked);
+            refresh();
+        });
+        head.addView(favoritesOnly);
+        Button legendButton = action("Chú thích", () -> {
+            legend.setVisibility(legend.isShown() ? View.GONE : View.VISIBLE);
+        });
+        head.addView(legendButton, -2, dp(40));
+        root.addView(head, -1, dp(landscape ? 50 : 56));
         buildSearch(landscape ? head : null, heading);
+        legend = text("Xanh ngọc · Mở cửa     Vàng (•) · Sắp mở     Xám (/) · Tạm đóng\n"
+                + "Viền lam · Đang xem     Chấm lam · Điểm ghé     ★ · Yêu thích", 13, INK, false);
+        legend.setPadding(dp(12), dp(4), dp(12), dp(4));
+        legend.setBackgroundColor(SOFT);
+        legend.setVisibility(View.GONE);
+        root.addView(legend, -1, -2);
         Mall.Layout layout = landscape ? Mall.Layout.LANDSCAPE : Mall.Layout.PORTRAIT;
         map = new MallMapView(this, model, layout, this::refresh);
         root.addView(map, new LinearLayout.LayoutParams(-1, 0, 1));
@@ -127,6 +153,7 @@ public class MainActivity extends ComponentActivity {
         });
         tools.addView(search, new LinearLayout.LayoutParams(0, dp(42), 1));
         clear = action("Xóa", () -> {
+            favoritesOnly.setChecked(false);
             search.setText("");
             hideKeyboard();
         });
@@ -181,6 +208,16 @@ public class MainActivity extends ComponentActivity {
                 }
             }
         });
+        favorite = action("☆", () -> {
+            model.toggleFavorite();
+            savedVisits.edit().putStringSet("favorites", new HashSet<>(model.favorites)).apply();
+            refresh();
+        });
+        favorite.setTextSize(22);
+        favorite.setPadding(0, 0, 0, 0);
+        LinearLayout.LayoutParams starSize = new LinearLayout.LayoutParams(dp(48), dp(48));
+        starSize.rightMargin = dp(6);
+        summaryRow.addView(favorite, starSize);
         add = action("Thêm điểm", () -> { model.addSelected(); refresh(); });
         summaryRow.addView(add, -2, dp(42));
 
@@ -212,7 +249,14 @@ public class MainActivity extends ComponentActivity {
         for (String id : model.route) if (model.matches(id)) stops++;
         result.setText(matches == 0 ? "Không tìm thấy gian phù hợp" : model.filtering()
                 ? matches + " gian phù hợp" : "180 gian hàng  ·  4 khu vực");
-        clear.setVisibility(model.query.isEmpty() ? View.GONE : View.VISIBLE);
+        clear.setVisibility(model.query.isEmpty() && !model.favoritesOnly ? View.GONE : View.VISIBLE);
+        favorite.setVisibility(shop == null ? View.GONE : View.VISIBLE);
+        if (shop != null) {
+            boolean marked = model.favorites.contains(shop.id);
+            favorite.setText(marked ? "★" : "☆");
+            favorite.setTextColor(marked ? 0xff833457 : INK);
+            favorite.setContentDescription((marked ? "Bỏ yêu thích " : "Yêu thích ") + shop.id);
+        }
         String count = (model.filtering() ? stops + "/" : "") + model.route.size() + " điểm ghé";
         String handle = model.expanded ? "▾  " : "▴  ";
         String info = shop == null ? "Lộ trình tham quan" : shop.id + " · " + shop.name;
@@ -260,10 +304,5 @@ public class MainActivity extends ComponentActivity {
             line.addView(remove, -2, dp(40));
             details.addView(line, -1, dp(50));
         }
-    }
-    private void legend() {
-        new AlertDialog.Builder(this).setTitle("Chú thích sơ đồ").setMessage(
-                "Xanh ngọc  ·  Mở cửa\nVàng, dấu chấm  ·  Sắp mở\nXám, nét chéo  ·  Tạm đóng\nViền xanh lam  ·  Đang xem\nChấm xanh lam  ·  Điểm ghé")
-                .setPositiveButton("Đóng", null).show();
     }
 }

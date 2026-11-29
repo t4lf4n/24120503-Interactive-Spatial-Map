@@ -1,8 +1,8 @@
 # Atlas · Sơ đồ gian hàng
 
-Atlas vẽ mặt bằng một tầng trung tâm thương mại bằng Java trên Android. Chạm một gian để xem tên và trạng thái, thêm vào lộ trình rồi chạm một điểm ghé để quay lại đúng vị trí. Toàn bộ dữ liệu là giả lập và có sẵn khi mở ứng dụng.
+Atlas vẽ mặt bằng một tầng trung tâm thương mại bằng Java trên Android. Chạm một gian để xem tên và trạng thái, đánh dấu yêu thích, thêm vào lộ trình rồi chạm một điểm ghé để quay lại đúng vị trí. Toàn bộ dữ liệu là giả lập và có sẵn khi mở ứng dụng.
 
-**[Xem video trên máy ảo có phụ đề tiếng Việt](docs/atlas-demo.mp4)** · [Tệp phụ đề (.srt)](docs/atlas-demo.vi.srt) · [Kế hoạch thực hiện](plans.md) · [Mã nguồn trên GitHub](https://github.com/t4lf4n/24120503-Interactive-Spatial-Map)
+**[Xem video 1 phút 50 giây trên máy ảo có phụ đề tiếng Việt](docs/atlas-demo.mp4)** · [Tệp phụ đề (.srt)](docs/atlas-demo.vi.srt) · [Mã nguồn trên GitHub](https://github.com/t4lf4n/24120503-Interactive-Spatial-Map)
 
 ## Chạy ứng dụng
 
@@ -25,7 +25,7 @@ APK debug nằm tại `app/build/outputs/apk/debug/app-debug.apk`. Trên Linux/m
 
 ## Thử trong hai phút
 
-1. Mở **Chú thích** để xem ba trạng thái kinh doanh. Chọn **A03**, bấm **Thêm điểm**. Viền xanh lam chỉ gian đang xem, chấm xanh lam chỉ gian đã thêm.
+1. Bấm **Chú thích** để mở hoặc thu gọn bảng ký hiệu. Chọn **A03**, bấm **☆** để lưu yêu thích. Bật **Chỉ hiện ★** để xem gian đã lưu, bấm **Xóa** rồi **Thêm điểm** để thêm A03 vào lộ trình. Viền lam chỉ gian đang xem, chấm lam chỉ điểm ghé, sao tím chỉ gian yêu thích.
 2. Kéo sơ đồ và pinch quanh **C07**. Trên Android Emulator cho Windows, giữ **Ctrl**, di chuột tới tâm mong muốn, sau đó giữ chuột trái và kéo để thay đổi khoảng cách hai ngón. Chạm sát mép trong C07, chạm lại để bỏ chọn, chọn lại và thêm điểm.
 3. Chạm dòng tóm tắt dưới sơ đồ hoặc vuốt dòng này lên để mở Bottom Sheet. Chạm **A03** trong danh sách để định vị. Danh sách cuộn khi vượt chiều cao của sheet.
 4. Nhập `A0` rồi nhấn phím tìm trên bàn phím. Có 9 gian khớp và 1/2 điểm ghé hiển thị. Bấm **Toàn tầng** để xem góc mặc định. A03 vẫn được chọn. Nhập `ZZZ` để xem thông báo rỗng rồi bấm **Xóa** để thấy cả hai điểm ghé.
@@ -56,6 +56,7 @@ Khi tap, đổi ngược vị trí chạm thành `((px − tx) / s, (py − ty) 
 ## Trạng thái và hiệu năng
 
 - Canvas và Bottom Sheet đọc cùng một ViewModel. Chọn lại trên Canvas bỏ viền chọn. Nút **Gỡ** chỉ cập nhật ID tương ứng trong lộ trình.
+- Yêu thích và lộ trình dùng hai tập ID riêng. Nút **☆ / ★** đổi trạng thái yêu thích của gian đang xem. `SharedPreferences` lưu các ID yêu thích trên máy để lần mở sau vẫn xem được. Khi vừa lọc yêu thích vừa nhập mã, một gian phải thỏa cả hai điều kiện. Bỏ sao dưới bộ lọc này sẽ ẩn gian và bỏ viền chọn, đồng thời giữ điểm ghé đã thêm.
 - Tìm theo tiền tố mã, bỏ qua hoa thường và khoảng trắng đầu cuối. Ẩn các gian và dòng không khớp, đồng thời bỏ chọn gian vừa bị ẩn. Đếm điểm ghé phù hợp trên tổng số. Nút **Toàn tầng** chỉ nội suy tâm và tỷ lệ.
 - Dữ liệu hình học, mã gian, Paint và Typeface được tạo trước. Vòng vẽ dùng các tọa độ có sẵn trên một Canvas. Chỉ yêu cầu vẽ lại khi có thay đổi hoặc trong hoạt ảnh reset.
 - Khi xoay, ứng dụng tính góc nhìn cho kích thước mới và khôi phục lựa chọn, từ khóa, độ mở sheet và thứ tự điểm ghé. Lộ trình có phạm vi phiên làm việc.
@@ -70,21 +71,23 @@ Khi tap, đổi ngược vị trí chạm thành `((px − tx) / s, (py − ty) 
 | Phép kiểm tra | Kết quả trên phiên bản bàn giao |
 | --- | --- |
 | [5 unit test](app/src/test/java/vn/mall/atlas/FloorTest.java) | Đạt. Kiểm tra 180 ID, 45 gian/khu, ba trạng thái, vị trí trong khu và biên của cả 180 gian khi xếp ngang, biên trong/ngoài A03, tâm pinch, giới hạn camera và thứ tự lộ trình khi lọc. |
-| [1 kiểm thử trên máy ảo](app/src/androidTest/java/vn/mall/atlas/VisitFlowTest.java) | Đạt. Phát chuỗi chạm một và hai ngón, kiểm tra chọn sát mép C07, lọc A0/ZZZ, reset, xoay dọc/ngang, chạm C08 khi sheet đang mở, cuộn để định vị lại C07 và gỡ một điểm ghé. |
+| [2 kiểm thử trên máy ảo](app/src/androidTest/java/vn/mall/atlas/VisitFlowTest.java) | Đạt. Phát chuỗi chạm một và hai ngón, kiểm tra chọn sát mép C07, lọc A0/ZZZ, reset, xoay dọc/ngang, chạm C08 khi sheet đang mở, cuộn để định vị lại C07 và gỡ một điểm ghé. Bài thử tính năng yêu thích thực hiện mở lại ứng dụng, kết hợp hai điều kiện lọc, reset, tạo lại Activity rồi bỏ sao và đối chiếu lộ trình. |
 | Bản bàn giao ban đầu, clone từ GitHub | Build APK bằng wrapper, chạy lại kiểm thử và mở MainActivity trên Medium Phone API 37. |
 | Danh sách dài | Thêm A01–A12, cuộn Bottom Sheet từ dòng A01 tới A12. |
-| Pan khi hiện 180 gian (đo ở bản bàn giao ban đầu) | Tám lần kéo trên AVD dùng bộ dựng hình phần mềm, không ghi video trong lúc đo. Android gfxinfo ghi 154 khung, trung vị 13 ms, phân vị 90 là 20 ms và 20 khung trễ (12,99%). |
+| Lưu yêu thích trên máy | Đánh sao A03, xác nhận nút đổi sang ★, dừng tiến trình ứng dụng rồi mở lại. Khi chọn A03, nút vẫn hiện ★ và cho bỏ yêu thích. |
+| Pan khi hiện 180 gian | Tám lần kéo trên AVD dùng bộ dựng hình phần mềm, không ghi video trong lúc đo. Android gfxinfo ghi 169 khung, trung vị 8 ms, phân vị 90 là 17 ms và 8 khung trễ (4,73%). |
 
-## Nhật ký sử dụng AI Agent
+## Nhật ký sử dụng AI
 
-| Mốc | Phần Codex thực hiện | Kiểm tra, điều chỉnh hoặc giới hạn |
-| --- | --- | --- |
-| Kế hoạch | Đọc `plans.md` có sẵn và đối chiếu đề PDF trong thư mục làm việc. | Chốt 180 gian theo thang điểm yêu cầu 150–250. Bản PDF của đề được bỏ qua trong Git theo cấu hình ban đầu. |
-| 1 · Khởi tạo | Tạo Gradle Wrapper, cấu hình Android, manifest, Activity và README. | Dùng bộ SDK/JDK đã cài. Chọn đúng tên AVD và khởi động ở chế độ chỉ đọc để cài, mở APK. |
-| 2 · Canvas | Tạo `Mall`, `MallMapView`, chú thích. | Xem ảnh màn hình mặc định trên máy ảo và đối chiếu bốn nhãn khu. Unit test ở mốc 6 kiểm lại số gian và ID. |
-| 3 · Camera | Viết `Viewport` và xử lý chuyển tiếp ngón tay. | Build bằng wrapper. Kiểm thử ở mốc 6 xét cả tâm pinch dịch chuyển và hai giới hạn zoom. |
-| 4 · Lộ trình | Viết `VisitModel`, Bottom Sheet, định vị và gỡ từng điểm. | Thêm A03 và C07 trên máy ảo, mở sheet và đối chiếu điểm ghé với Canvas. |
-| 5 · Tìm kiếm | Thêm tìm theo tiền tố, xóa tìm kiếm, đếm kết quả và reset có hoạt ảnh. | Kiểm tra trên giao diện rằng A0 trả về 9 gian. Luồng tự động xác nhận reset giữ bộ lọc, lựa chọn và hai điểm ghé. |
-| 6 · Kiểm thử | Viết `FloorTest`, `VisitFlowTest`; gom công cụ tìm kiếm lên thanh tiêu đề khi xoay ngang để dành chỗ cho sơ đồ. | 4 unit test và 1 kiểm thử thiết bị đạt. Kiểm thử thiết bị xác nhận sheet còn mở và chọn đúng C07 sau hai lần xoay. |
-| 7 · Bàn giao | Clone lại dự án, ghi hình kịch bản chạy thật, hoàn thiện README và kiểm tra đường dẫn. | Video 1 phút 21 giây, có khoảng dừng giữa các thao tác để quan sát thay đổi. Thiết bị đã kiểm tra là máy ảo API 37. |
-| 8 · Bố cục ngang và phụ đề | Codex cập nhật hình học mặt bằng, camera, Bottom Sheet, bài test xoay màn hình và video minh họa. | Đã build bản sửa trên máy, chạy 5 unit test và 1 kiểm thử thiết bị trên API 37. Video dài 1 phút 37 giây, có phụ đề tiếng Việt và cho thấy thao tác chọn gian, cuộn lộ trình sau khi xoay ngang. |
+**AI Agent đã sử dụng:** OpenAI Codex cho các mốc dưới đây.
+
+| Mốc và nhiệm vụ giao cho Codex | Phần mã hoặc tài liệu Codex sinh, chỉnh sửa | Lỗi hoặc giới hạn của kết quả | Cách sinh viên kiểm tra, điều chỉnh |
+| --- | --- | --- | --- |
+| Lập kế hoạch và khởi tạo dự án Android | Đối chiếu `plans.md` với PDF. Tạo Gradle Wrapper, cấu hình SDK, manifest, Activity và hướng dẫn chạy. | Lần chạy đầu phải chọn đúng tên AVD trên máy. Môi trường đã thử là Windows và Android API 37. | So số lượng 180 gian với mục 6. Build bằng wrapper, chọn thiết bị và mở ứng dụng theo hướng dẫn. |
+| Vẽ mặt bằng, phân khu và trạng thái | `Mall` tạo dữ liệu bốn khu. `MallMapView` vẽ gian, mã và ký hiệu trên Canvas. | Mã nhỏ ở góc nhìn toàn tầng. Mặt bằng 2 × 2 ban đầu thu quá nhỏ khi xoay ngang. | Ở góc mặc định, tìm đủ nhãn A–D, xem chú thích và phóng to để đọc mã. Phản hồi về chiều ngang dẫn đến lần sửa bên dưới. |
+| Xử lý pan, pinch và chọn sát biên | `Viewport` tính tỷ lệ, độ dịch và giới hạn. `MallMapView` xử lý sự kiện ngón tay và đổi tọa độ. | Tâm pinch chịu giới hạn khi camera tới biên. Chạm nhầm lối đi có thể làm mất lựa chọn. | Phóng quanh C07, chạm ngay trong rồi ngay ngoài mép phải, đối chiếu mã ở sheet. Kéo tới bốn biên rồi thử lại. |
+| Quản lý lộ trình và Bottom Sheet | `VisitModel` giữ ID. `MainActivity` thêm, gỡ, định vị và cuộn. `MallMapView` vẽ viền chọn và dấu điểm ghé. | Lộ trình tham quan chỉ khả dụng trong phiên mở app hiện tại. Khi danh sách dài cần cuộn để thấy các mục cuối. | Thêm A03 và C07, chạm lại A03, gỡ C07 và so dấu trên Canvas với số điểm trong sheet. |
+| Tìm theo mã và khôi phục góc nhìn | `VisitModel.search`, ô tìm trong `MainActivity` và `MallMapView.resetView`. | Gian đang xem sẽ mất viền chọn nếu bị bộ lọc ẩn. | Tìm `A0` với hai điểm ghé, bấm **Toàn tầng**, kiểm tra còn 1/2 điểm phù hợp. Thử `ZZZ` rồi xóa. |
+| Kiểm thử và bàn giao ban đầu | `FloorTest`, `VisitFlowTest`, README và video quay trên máy ảo. | Kiểm thử tự động xác nhận dữ liệu khi xoay nhưng ban đầu chưa phát hiện vùng chạm quá nhỏ. Chưa có kết quả từ điện thoại thật. | Chạy hai lệnh ở mục Kiểm thử rồi làm lại chuỗi thao tác trong video trên thiết bị dùng để chấm. Khi xoay ngang, sinh viên nhận thấy vùng chọn gian quá nhỏ, sinh viên ghi nhận vấn đề này cho lần sửa đổi tới. |
+| Sửa bố cục ngang và thêm phụ đề theo phản hồi | `Mall.Layout`, `Viewport`, `MallMapView`, Bottom Sheet và bài test xoay màn hình. Cập nhật MP4 và phụ đề tiếng Việt. | Ở chiều ngang, sheet có vùng cuộn riêng cho các điểm ghé. | Mở sheet khi đang chọn C07 và có hai điểm ghé. Xoay ngang, chạm C08 bên cạnh, cuộn và định vị lại C07. |
+| Đối chiếu đề, bổ sung yêu thích và sửa nhật ký | `VisitModel` quản lý danh sách sao và điều kiện lọc. `MainActivity` lưu sao trên máy, hiển thị chú thích thu gọn. `MallMapView` vẽ sao. Cập nhật kiểm thử thiết bị, README và video. | Bản trước có lộ trình theo phương án của đề tài 3, mục 1 nhưng chưa có thao tác đánh sao. Nhật ký cũ gộp kiểm thử của Agent và cách sinh viên kiểm tra vào cùng một cột. | Đánh sao C07 rồi mở lại ứng dụng. Thêm C07 vào lộ trình, bật **Chỉ hiện ★**, tìm `C07`, bỏ sao rồi xóa lọc. Kiểm tra C07 vẫn là điểm ghé. |
